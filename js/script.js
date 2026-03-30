@@ -1,44 +1,67 @@
+document.querySelectorAll("[data-table-filter]").forEach((searchField) => {
+    const tableId = searchField.getAttribute("data-table-filter");
+    const table = document.getElementById(tableId);
 
-const cards = document.querySelectorAll('.card');
-
-window.addEventListener('scroll', () => {
-  cards.forEach(card => {
-    const pos = card.getBoundingClientRect().top;
-    if (pos < window.innerHeight - 100) {
-      card.style.opacity = 1;
-      card.style.transform = 'translateY(0)';
+    if (!table) {
+        return;
     }
-  });
+
+    searchField.addEventListener("input", () => {
+        const query = searchField.value.trim().toLowerCase();
+        const rows = table.querySelectorAll("tbody tr");
+
+        rows.forEach((row) => {
+            const match = row.innerText.toLowerCase().includes(query);
+            row.style.display = match ? "" : "none";
+        });
+    });
 });
 
+const setStreamPanelState = (id, shouldOpen) => {
+    const section = document.getElementById(id);
 
-
-
-
-
-const reveals = document.querySelectorAll(".reveal");
-
-function revealOnScroll() {
-  for (let i = 0; i < reveals.length; i++) {
-    const windowHeight = window.innerHeight;
-    const elementTop = reveals[i].getBoundingClientRect().top;
-    const elementVisible = 100;
-
-    if (elementTop < windowHeight - elementVisible) {
-      reveals[i].classList.add("active");
+    if (!section) {
+        return;
     }
-  }
-}
-window.addEventListener("scroll", revealOnScroll);
 
+    const trigger = document.querySelector(`[data-stream-target="${id}"]`);
+    const isOpen = typeof shouldOpen === "boolean" ? shouldOpen : section.classList.contains("hidden");
 
+    section.classList.toggle("hidden", !isOpen);
 
-function toggleStreams(id){
-    let element = document.getElementById(id);
-
-    if(element.style.display === "none" || element.style.display === ""){
-        element.style.display = "block";
-    }else{
-        element.style.display = "none";
+    if (trigger) {
+        trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        trigger.textContent = isOpen ? "Hide streams" : "View streams";
+        trigger.classList.toggle("is-open", isOpen);
     }
-}
+};
+
+document.querySelectorAll("[data-stream-toggle]").forEach((button) => {
+    const targetId = button.getAttribute("data-stream-target");
+
+    if (!targetId) {
+        return;
+    }
+
+    setStreamPanelState(targetId, false);
+
+    button.addEventListener("click", () => {
+        const panel = document.getElementById(targetId);
+
+        if (!panel) {
+            return;
+        }
+
+        setStreamPanelState(targetId, panel.classList.contains("hidden"));
+    });
+});
+
+window.toggleStreams = (id) => {
+    const panel = document.getElementById(id);
+
+    if (!panel) {
+        return;
+    }
+
+    setStreamPanelState(id, panel.classList.contains("hidden"));
+};

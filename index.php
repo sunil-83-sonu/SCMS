@@ -1,347 +1,243 @@
-.<!DOCTYPE html>
+<?php
+
+require_once __DIR__ . "/includes/app.php";
+
+$portal = portal_link();
+$notices = dashboard_notices();
+$totalStudents = (int) ($conn->query("SELECT COUNT(*) AS total FROM students")->fetch_assoc()["total"] ?? 0);
+$totalCourses = (int) ($conn->query("SELECT COUNT(DISTINCT course) AS total FROM students")->fetch_assoc()["total"] ?? 0);
+$attendanceEntries = (int) ($conn->query("SELECT COUNT(*) AS total FROM attendance")->fetch_assoc()["total"] ?? 0);
+$heroCourses = [
+    ["name" => "BCA", "duration" => "3 years", "summary" => "Application development, programming, and software fundamentals."],
+    ["name" => "B.Sc", "duration" => "3 years", "summary" => "Core science and analytical learning across major specializations."],
+    ["name" => "B.Com", "duration" => "3 years", "summary" => "Commerce, finance, and business operations with practical insight."],
+    ["name" => "B.Tech", "duration" => "4 years", "summary" => "Engineering-focused curriculum with technical and project-based learning."],
+    ["name" => "MCA", "duration" => "2 years", "summary" => "Advanced computing, modern applications, and enterprise systems."],
+    ["name" => "M.Sc", "duration" => "2 years", "summary" => "Postgraduate specialization with deeper academic and research focus."],
+];
+$heroFeaturedCourses = array_slice($heroCourses, 0, 4);
+$heroSignals = [
+    ["label" => "Role-based access", "value" => "Student and admin portals"],
+    ["label" => "Attendance flow", "value" => "Daily updates and tracking"],
+    ["label" => "Account recovery", "value" => "Secure password reset"],
+    ["label" => "Campus services", "value" => "Library, lab, and sports"],
+];
+$supportSpaces = [
+    [
+        "title" => "Library",
+        "summary" => "Browse reading resources, quiet study corners, and curriculum-aligned reference books.",
+        "href" => "library.php",
+        "image" => "images/campus4.jpg",
+        "alt" => "Library books and shelves",
+        "tag" => "Reading hub",
+    ],
+    [
+        "title" => "Computer Lab",
+        "summary" => "Access digital learning systems, practical sessions, and project-ready computing facilities.",
+        "href" => "lab.php",
+        "image" => "images/campus3.jpg",
+        "alt" => "Computer lab with desktop systems",
+        "tag" => "Tech access",
+    ],
+    [
+        "title" => "Sports Ground",
+        "summary" => "Follow practice sessions, inter-college events, and open ground activities across the campus.",
+        "href" => "sports.php",
+        "image" => "images/SportsGround.jpg",
+        "alt" => "College sports ground and running track",
+        "tag" => "Active campus",
+    ],
+    [
+        "title" => "Classrooms",
+        "summary" => "Well-organized teaching spaces support daily lectures, presentations, and collaborative learning.",
+        "href" => "about.php",
+        "image" => "images/campus2.jpg",
+        "alt" => "Classroom with desks and board",
+        "tag" => "Learning spaces",
+    ],
+];
+?>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart College Management System</title>
-<link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php echo h(app_name()); ?> | Smart College Management System</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-
-<!-- Navbar -->
-<header class="navbar">
-  <div class="logo">NexGen College</div>
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#about">About</a>
-    <a href="#courses">Courses</a>
-    <a href="#contact">Contact</a>
-    <a href="auth/login.php" class="login-btn">Login</a>
-  </nav>
-</header>
-
-<!-- Hero -->
-<section class="hero" id="home">
-  <div class="hero-content">
-    <h1>Welcome to NexGen College</h1>
-    <p>Education • Discipline • Success</p>
-    <button>Explore More</button>
-  </div>
-</section>
-
-<!-- Features -->
-<section class="features">
-  <div class="card">📚<br>Quality Education</div>
-  <div class="card">👨‍🏫<br>Expert Faculty</div>
-  <div class="card">🏫<br>Modern Campus</div>
-</section>
-
-
-<section class="about-modern" id="about">
-  <div class="about-container">
-
-    <div class="about-left">
-      <h2>About <span>Smart College</span></h2>
-      <p>
-        Smart College is a modern educational institution focused on 
-        academic excellence, innovation, and student success.
-      </p>
-
-      <p>
-        We provide industry-ready education with experienced faculty, 
-        smart classrooms, and a technology-driven learning environment.
-      </p>
-
-      <div class="about-stats">
-        <div class="stat-box">
-          <h3>15+</h3>
-          <span>Years Experience</span>
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="brand-mark" href="index.php"><?php echo h(app_name()); ?></a>
+            <nav class="site-nav">
+                <a class="active" href="index.php">Home</a>
+                <a href="about.php">About</a>
+                <a href="courses.php">Courses</a>
+                <a href="contact.php">Contact</a>
+                <a class="nav-cta" href="<?php echo h($portal["href"]); ?>"><?php echo h($portal["label"]); ?></a>
+            </nav>
         </div>
-        <div class="stat-box">
-          <h3>50+</h3>
-          <span>Expert Faculty</span>
-        </div>
-        <div class="stat-box">
-          <h3>3000+</h3>
-          <span>Students</span>
-        </div>
-      </div>
-    </div>
+    </header>
 
-    <div class="about-right">
-     <div class="feature-card">
-        <h4>🎓 Quality Education</h4>
-        <p>Outcome-based learning with modern syllabus.</p>
-      </div>
+    <main>
+        <section class="hero">
+            <div class="section hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow">Smart college platform</p>
+                    <div class="hero-chip-list">
+                        <span class="hero-chip">Admissions 2026-27</span>
+                        <span class="hero-chip">Student-first portal</span>
+                        <span class="hero-chip">Connected campus tools</span>
+                    </div>
+                    <h1>NexGen College</h1>
+                  
+                  
+                    <div class="hero-actions">
+                        <a class="primary-button" href="<?php echo h($portal["href"]); ?>"><?php echo h($portal["label"]); ?></a>
+                        <a class="ghost-link" href="courses.php">Explore courses</a>
+                        <a class="ghost-link" href="contact.php">Admissions help</a>
+                    </div>
+                    <div class="hero-stat-strip">
+                       
+                        
+                       
+                    </div>
 
-      <div class="feature-card">
-        <h4>💻 Smart Campus</h4>
-        <p>Digital attendance, online exams & dashboards.</p>
-      </div>
+                    <div class="hero-program-row">
+                        <span class="hero-program-label">Popular programmes</span>
+                        <div class="hero-program-tags">
+                            <?php foreach ($heroFeaturedCourses as $course): ?>
+                                <span class="hero-program-tag"><?php echo h($course["name"]); ?></span>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
 
-      <div class="feature-card">
-        <h4>📈 Career Focus</h4>
-        <p>Skill development & placement assistance.</p>
-      </div>
-    </div>
+            
+            </div>
+        </section>
 
-  </div>
-</section>
+        <section class="section workflow-section">
+            <div class="section-heading">
+                <p class="eyebrow">Easy campus workflow</p>
+                <h2>Built for easy campus work</h2>
+            </div>
 
-<section class="about-section">
-  <div class="about-container">
-    <div class="about-text">
-     
-      <p>
-        Smart College is a premier institution dedicated to excellence in
-        education, innovation, and holistic student development.
-        Our campus provides a modern learning environment with
-        experienced faculty and advanced facilities.
-      </p>
-    </div>
-    <div class="about-image">
-      <img src="images/college_photo.jpg" alt="College">
-    </div>
-  </div>
-</section>
+            <article class="workflow-simple-panel">
+                <div class="workflow-card-list">
+                    <article class="course-card workflow-item-card">
+                        <h3>Admissions</h3>
+                        <p>Smooth, Fast, And Fully Streamlined.</p>
+                    </article>
 
-<section class="principal-section">
-  <div class="principal-container">
-    <div class="principal-image">
-      <img src="images/principal.jpg" alt="Principal">
-    </div>
+                    <article class="course-card workflow-item-card">
+                        <h3>Centralized Access</h3>
+                        <p>One Platform For Everything.</p>
+                    </article>
 
-    <div class="principal-text">
-      <h2>Principal’s Message</h2>
-      <p>
-        Welcome to Smart College. Our mission is to nurture young minds
-        with quality education, discipline, and values. We aim to create
-        responsible professionals prepared for the future.
-      </p>
-      <h4>— Dr. R. K. Sharma</h4>
-    </div>
-  </div>
-</section>
+                    <article class="course-card workflow-item-card">
+                        <h3>Secure login</h3>
+                        <p>Reliable and secure authentication system.</p>
+                    </article>
 
-<section class="courses-section" id="courses">
-  <h2>Courses Offered</h2>
+                    <article class="course-card workflow-item-card">
+                        <h3>Dashboard</h3>
+                        <p>One simple space for daily tasks.</p>
+                    </article>
+                </div>
+            </article>
+        </section>
 
-  <div class="courses-container">
+        <section class="section">
+            <div class="section-heading">
+                <p class="eyebrow">Courses offered</p>
+                <h1>Explore undergraduate and postgraduate programmes</h1>
+            </div>
 
-<div class="course-card">
-    <div class="icon">🎓</div>
-    <h4>BCA</h4>
-    <p>3 Years</p>
-</div>
+            <div class="course-grid">
+                <?php foreach ($heroCourses as $course): ?>
+                    <a class="course-card" href="courses.php">
+                        <p class="eyebrow"><?php echo h($course["duration"]); ?></p>
+                        <h3><?php echo h($course["name"]); ?></h3>
+                        <p><?php echo h($course["summary"]); ?></p>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
 
-<div class="course-card">
-    <div class="icon">🎓</div>
-    <h4>B.SC</h4>
-    <p>3 Years</p>
-</div>
+        <section class="section">
+            <div class="split-layout">
+                <div class="surface-image">
+                    <img src="images/college_photo.jpg" alt="Campus building">
+                </div>
 
-<div class="course-card">
-    <div class="icon">🎓</div>
-    <h4>B.COM</h4>
-    <p>3 Years</p>
-</div>
+                <article class="panel">
+                    <p class="eyebrow">About the campus</p>
+                    <h2>Good teaching with simple digital support</h2>
+                    <p class="muted-text">
+                        The college supports students and staff with a simple system for study, attendance, and daily
+                        work.
+                    </p>
+                    <div class="metric-list">
+                        <div class="metric-row">
+                            <span>Years of service</span>
+                            <strong>15+</strong>
+                        </div>
+                        <div class="metric-row">
+                            <span>Teachers</span>
+                            <strong>50+</strong>
+                        </div>
+                        <div class="metric-row">
+                            <span>Students</span>
+                            <strong>3000+</strong>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
 
-<div class="course-card">
-    <div class="icon">🎓</div>
-    <h4>B.TECH</h4>
-    <p>4 Years</p>
-</div>
+        <section class="section" id="campus">
+            <div class="section-heading">
+                <p class="eyebrow">Campus resources</p>
+                <h2>Explore student support spaces</h2>
+            </div>
 
-<div class="course-card">
-    <div class="icon">🎓</div>
-    <h4>M.SC</h4>
-    <p>2 Years</p>
-</div>
+            <div class="resource-grid resource-grid--spaces">
+                <?php foreach ($supportSpaces as $space): ?>
+                    <a class="resource-card support-space-card" href="<?php echo h($space["href"]); ?>">
+                        <div class="support-space-media">
+                            <img src="<?php echo h($space["image"]); ?>" alt="<?php echo h($space["alt"]); ?>" loading="lazy">
+                        </div>
+                        <div class="support-space-body">
+                            <span class="support-space-tag"><?php echo h($space["tag"]); ?></span>
+                            <h3><?php echo h($space["title"]); ?></h3>
+                            <p><?php echo h($space["summary"]); ?></p>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
 
-<div class="course-card">
-    <div class="icon">🎓</div>
-    <h4>MCA</h4>
-    <p>2 Years</p>
-</div>
+        <section class="section">
+            <div class="section-heading">
+                <p class="eyebrow">Academic updates</p>
+                <h2>Latest notices</h2>
+            </div>
 
-  </div>
-</section>
+            <div class="notice-list">
+                <?php foreach ($notices as $notice): ?>
+                    <article class="notice-item">
+                        <div>
+                            <h3><?php echo h($notice["title"]); ?></h3>
+                            <p><?php echo h(format_display_date($notice["date"])); ?></p>
+                        </div>
+                        <span class="status-pill info"><?php echo h($notice["status"]); ?></span>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    </main>
 
-<section class="departments-section">
-  <h2>Our Departments</h2>
-
-  <div class="departments-container">
-    <div class="dept-card"><h4>💻 Computer Science</h4></div>
-    <div class="dept-card"><h4>⚙ Mechanical Engineering</h4></div>
-    <div class="dept-card"><h4>📡 Electronics</h4></div>
-    <div class="dept-card"><h4>📊 Management Studies</h4></div>
-  </div>
-</section>
-
-
-
-<section class="facilities-section">
-    <h2>Our Facilities</h2>
-
-    <div class="facilities-container">
-
-        <a href="library.php" class="facility-card">
-            <div class="icon">📚</div>
-            <h3>Library</h3>
-            <h5><p>Explore available books</p></h5>
-        </a>
-
-        <a href="lab.php" class="facility-card">
-            <div class="icon">💻</div>
-            <h3>Computer Lab</h3>
-            <h5><p>Check lab timings</p></h5>
-        </a>
-
-        <a href="sports.php" class="facility-card">
-            <div class="icon">🏀</div>
-            <h3>Sports</h3>
-            <h5><p>View sports events</p></h5>
-        </a>
-
-    </div>
-</section>
-
-
-
-
-<section class="gallery-section">
-  <h2>Campus Gallery</h2>
-
-  <div class="gallery-grid">
-    <img src="images/campus1.jpg" alt="">
-    <img src="images/campus2.jpg" alt="">
-    <img src="images/campus3.jpg" alt="">
-    <img src="images/campus4.jpg" alt="">
-  </div>
-</section>
-<section class="notices-section">
-  <h2 class="section-title">📢 Latest Notices</h2>
-
-  <div class="notices-container">
-
-    <div class="notice-card">
-      <div class="notice-date">
-        <span>12</span>
-        <small>Jan 2026</small>
-      </div>
-      <div class="notice-content">
-        <h4>Admission Open for 2026–27 Session</h4>
-        <p>Applications are now open for all undergraduate and postgraduate courses.</p>
-      </div>
-    </div>
-
-    <div class="notice-card">
-      <div class="notice-date">
-        <span>05</span>
-        <small>Jan 2026</small>
-      </div>
-      <div class="notice-content">
-        <h4>Semester Examination Schedule Released</h4>
-        <p>Students can check the exam timetable from the student dashboard.</p>
-      </div>
-    </div>
-
-    <div class="notice-card">
-      <div class="notice-date">
-        <span>28</span>
-        <small>Dec 2025</small>
-      </div>
-      <div class="notice-content">
-        <h4>Workshop on AI & Machine Learning</h4>
-        <p>Hands-on workshop conducted by industry experts.</p>
-      </div>
-    </div>
-
-    <div class="notice-card">
-      <div class="notice-date">
-        <span>20</span>
-        <small>Dec 2025</small>
-      </div>
-      <div class="notice-content">
-        <h4>Annual Sports Meet Announcement</h4>
-        <p>All students are encouraged to participate in the annual sports event.</p>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-
-
-
-
-
-
-
-<footer class="footer" id="contact">
-  <div class="footer-container">
-
-    <div class="footer-box">
-      <h3>Smart College</h3>
-      <p>
-        Smart College is committed to excellence in education,
-        innovation, and holistic student development.
-      </p>
-    </div>
-
-    <div class="footer-box">
-      <h3>Quick Links</h3>
-      <ul>
-        <li><a href="#">Home</a></li>
-        <li><a href="#">About</a></li>
-        <li><a href="#">Courses</a></li>
-        <li><a href="#">Contact</a></li>
-      </ul>
-    </div>
-
-    <div class="footer-box">
-      <h3>Courses</h3>
-      <ul>
-        <li>BCA</li>
-        <li>B.SC</li>
-        <li>B.Tech</li>
-        <li>MBA</li>
-        <li>MCA</li>
-        <li>M.SC</li>
-      </ul>
-    </div>
-
-    <div class="footer-box">
-      <h3>Contact Us</h3>
-      <p>📍 Bhubaneswar, Odisha</p>
-      <p>📞 +91 98765 43210</p>
-      <p>✉ info@smartcollege.com</p>
-    </div>
-
-  </div>
-
-  <div class="footer-bottom">
-    © 2026 Smart College. All Rights Reserved.
-  </div>
-</footer>
-
-
-<script src="../js/script.js"></script>
-
-
-
-<script>
-const courseCards = document.querySelectorAll(".course-card");
-
-courseCards.forEach(card => {
-    card.addEventListener("click", () => {
-        window.location.href = "courses.php";
-    });
-});
-
-</script>
-
-
+    <?php include __DIR__ . "/includes/site_footer.php"; ?>
 </body>
 </html>

@@ -1,64 +1,61 @@
 <?php
-session_start();
-require_once "../db/config.php";
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") 
+require_once __DIR__ . "/../includes/app.php";
 
-  $role = $_POST['role'];
-  $email = $_POST['email'];
-  $password = $_POST['password'];
+$requestMethod = $_SERVER["REQUEST_METHOD"] ?? "GET";
 
-  // ================= ADMIN LOGIN =================
-  if ($role === "admin") {
-
-    $sql = "SELECT * FROM admins WHERE email=? AND password=?";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ss", $email, $password);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    if ($result->num_rows === 1) {
-      $_SESSION['admin'] = $email;
-      header("Location: ../dashboard.php");
-      exit();
-    } else {
-      echo "Admin login failed";
-      exit();
-    }
-  }
-
-  // ================= STUDENT LOGIN =================
-  
-
-
-
-
-$email = $_POST['email'];
-$password = $_POST['password']; // ignore ho raha hai
-
-$sql = "SELECT * FROM students WHERE email='$email'";
-$result = mysqli_query($conn, $sql);
-
-if(mysqli_num_rows($result) == 1){
-
-    $row = mysqli_fetch_assoc($result);
-
-    session_start();
-    $_SESSION['student'] = $row;
-
-    header("Location: ../student_dashboard.php");
-    exit();
-
-}else{
-
-    echo "Student login failed";
-
-    echo $email;
-    exit();
-
-    
-
+if ($requestMethod !== "POST") {
+    redirect("login.php");
 }
-?>
 
+$email = trim($_POST["email"] ?? "");
+$password = $_POST["password"] ?? "";
+$role = $_POST["role"] ?? "";
 
+$_SESSION["old_login"] = [
+    "email" => $email,
+    "role" => $role,
+];
+
+if (!in_array($role, ["student", "admin"], true) || $email === "" || $password === "") {
+    set_flash("error", "Enter your role, email, and password.");
+    redirect("login.php");
+}
+
+$table = $role === "admin" ? "admins" : "students";
+$statement = $conn->prepare("SELECT * FROM {$table} WHERE email = ? LIMIT 1");
+$statement->bind_param("s", $email);
+$statement->execute();
+$account = $statement->get_result()->fetch_assoc();
+
+if (!$account || !password_matches($password, $account["password"])) {
+    set_flash("error", "The login details are incorrect.");
+    redirect("login.php");
+}
+
+if (
+    $role === "student" &&
+    strtolower(trim((string) ($account["status"] ?? "active"))) !== "active"
+) {
+    set_flash("warning", "This student account is not active.");
+    redirect("login.php");
+}
+
+upgrade_password_if_needed(
+    $conn,
+    $table,
+    (int) $account["id"],
+    $password,
+    $account["password"]
+);
+
+unset($_SESSION["old_login"]);
+
+if ($role === "admin") {
+    store_admin_session($account);
+    redirect("../dashboard.php");
+}
+
+$account["status"] = normalize_student_status($account["status"] ?? "active");
+store_student_session($account);
+redirect("../student_dashboard.php");

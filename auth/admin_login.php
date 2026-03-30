@@ -1,24 +1,13 @@
 <?php
-session_start();
-include("../db/config.php");
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+$requestMethod = $_SERVER["REQUEST_METHOD"] ?? "GET";
 
-    $email = $_POST['email'];
-    $password = $_POST['password'];
-
-    $query = "SELECT * FROM admins 
-              WHERE email='$email' 
-              AND password='$password'";
-
-    $result = mysqli_query($conn, $query);
-
-    if (mysqli_num_rows($result) == 1) {
-        $_SESSION['admin'] = $email;
-        header("Location: ../dashboard.php");
-        exit;
-    } else {
-        echo "❌ Invalid Admin Login";
-    }
+if ($requestMethod === "POST") {
+    $_POST["role"] = "admin";
+    require __DIR__ . "/login_process.php";
+    return;
 }
-?>
+
+require_once __DIR__ . "/../includes/app.php";
+
+redirect("login.php");

@@ -1,20 +1,51 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Upload Students</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import Students | NexGen College</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="auth-page">
+    <div class="auth-shell">
+        <div class="auth-card auth-card-wide">
+            <a class="brand-mark" href="dashboard.php">NexGen College</a>
+            <h1>Import students from CSV</h1>
+            <p class="muted-text">
+                Upload a CSV with columns:
+                <code>name,email,password,course,year,status</code>
+            </p>
 
-<h2>Upload Excel File</h2>
+            <div id="upload-message" class="alert hidden"></div>
 
-<form action="import_students.php" method="POST" enctype="multipart/form-data">
+            <form action="import_students.php" method="post" enctype="multipart/form-data" class="stack-form">
+                <label class="field">
+                    <span>CSV file</span>
+                    <input type="file" name="students_file" accept=".csv" required>
+                </label>
 
-    <input type="file" name="excel" accept=".xls,.xlsx" required>
-    <br><br>
+                <button type="submit" class="primary-button">Import students</button>
+            </form>
 
-    <button type="submit">Upload Excel</button>
+            <div class="inline-links">
+                <a href="students.php">Open student management</a>
+                <a href="dashboard.php">Back to dashboard</a>
+            </div>
+        </div>
+    </div>
 
-</form>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const status = params.get("status");
+        const message = params.get("message");
+        const messageBox = document.getElementById("upload-message");
 
+        if (status && message) {
+            messageBox.classList.remove("hidden");
+            messageBox.classList.remove("success", "error", "warning", "info");
+            messageBox.classList.add(status);
+            messageBox.textContent = message;
+        }
+    </script>
 </body>
 </html>

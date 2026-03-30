@@ -1,111 +1,104 @@
+<?php
+
+require_once __DIR__ . "/includes/app.php";
+
+$portal = portal_link();
+$courses = [
+    "bca" => [
+        "title" => "BCA",
+        "duration" => "3 years",
+        "streams" => ["Software Development", "Web Technologies", "Data Analytics"],
+    ],
+    "bsc" => [
+        "title" => "B.Sc",
+        "duration" => "3 years",
+        "streams" => ["Computer Science", "Mathematics", "Physics", "Chemistry"],
+    ],
+    "bcom" => [
+        "title" => "B.Com",
+        "duration" => "3 years",
+        "streams" => ["Accounting", "Finance", "Taxation"],
+    ],
+    "btech" => [
+        "title" => "B.Tech",
+        "duration" => "4 years",
+        "streams" => ["Computer Engineering", "Mechanical", "Civil", "Electronics"],
+    ],
+    "mca" => [
+        "title" => "MCA",
+        "duration" => "2 years",
+        "streams" => ["Application Development", "Cloud Systems", "AI Foundations"],
+    ],
+    "msc" => [
+        "title" => "M.Sc",
+        "duration" => "2 years",
+        "streams" => ["Computer Science", "Mathematics", "Physics"],
+    ],
+];
+?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Courses | Smart College</title>
-<link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses | <?php echo h(app_name()); ?></title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
+<body>
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="brand-mark" href="index.php"><?php echo h(app_name()); ?></a>
+            <nav class="site-nav">
+                <a href="index.php">Home</a>
+                <a href="about.php">About</a>
+                <a class="active" href="courses.php">Courses</a>
+                <a href="contact.php">Contact</a>
+                <a class="nav-cta" href="<?php echo h($portal["href"]); ?>"><?php echo h($portal["label"]); ?></a>
+            </nav>
+        </div>
+    </header>
 
+    <main class="page-shell">
+        <section class="page-hero">
+            <p class="eyebrow">Academic programmes</p>
+            <h1>Browse the programmes offered by the college.</h1>
+            <p>Expand a course to view focus areas and related streams.</p>
+        </section>
 
-<header class="navbar">
-  <div class="logo">Smart College</div>
-  <nav>
-    <a href="index.php">Home</a>
-    <a href="about.php">About</a>
-    <a href="courses.php">Courses</a>
-    <a href="contact.php">Contact</a>
-    <a href="login.php" class="login-btn">Login</a>
-  </nav>
-</header>
+        <section class="course-grid">
+            <?php foreach ($courses as $courseId => $course): ?>
+                <article class="course-card">
+                    <p class="eyebrow"><?php echo h($course["duration"]); ?></p>
+                    <h3><?php echo h($course["title"]); ?></h3>
+                    <p class="muted-text">Click below to view stream options.</p>
+                    <button
+                        class="primary-button compact course-stream-toggle"
+                        type="button"
+                        data-stream-toggle
+                        data-stream-target="streams-<?php echo h($courseId); ?>"
+                        aria-controls="streams-<?php echo h($courseId); ?>"
+                        aria-expanded="false"
+                    >
+                        View streams
+                    </button>
 
+                    <div id="streams-<?php echo h($courseId); ?>" class="panel hidden course-stream-panel">
+                        <div class="metric-list">
+                            <?php foreach ($course["streams"] as $stream): ?>
+                                <div class="metric-row">
+                                    <span><?php echo h($stream); ?></span>
+                                    <strong><?php echo h($course["title"]); ?></strong>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </section>
+    </main>
 
+    <?php include __DIR__ . "/includes/site_footer.php"; ?>
 
-
-<section class="features courses-section">
-
-
-
-
-
-
-<!-- BSC -->
-<div class="course-card" onclick="toggleStreams('bscStreams')">
-    <h3>B.Sc</h3>
-    <p>3 Years</p>
-</div>
-
-<div id="bscStreams" class="streams">
-    <div class="stream-card">BSc Computer Science</div>
-    <div class="stream-card">BSc Chemistry</div>
-    <div class="stream-card">BSc Physics</div>
-    <div class="stream-card">BSc Mathematics</div>
-    <div class="stream-card">BSc Biology</div>
-</div>
-
-
-
-  
-<!-- B TECH -->
-<div class="course-card" onclick="toggleStreams('btechStreams')">
-    <h3>B.Tech</h3>
-    <p>4 Years</p>
-</div>
-
-<div id="btechStreams" class="streams" style="display:none;">
-
-    <div class="stream-card">Computer Engineering</div>
-    <div class="stream-card">Mechanical Engineering</div>
-    <div class="stream-card">Civil Engineering</div>
-    <div class="stream-card">Electrical Engineering</div>
-    <div class="stream-card">Electronics Engineering</div>
-
-</div>
-
-
-  
- <!-- MSC -->
-<div class="course-card" onclick="toggleStreams('mscStreams')">
-    <h3>M.Sc</h3>
-    <p>2 Years</p>
-</div>
-
-<div id="mscStreams" class="streams" style="display:none;">
-
-    <div class="stream-card">MSc Computer Science</div>
-    <div class="stream-card">MSc Mathematics</div>
-    <div class="stream-card">MSc Physics</div>
-    <div class="stream-card">MSc Chemistry</div>
-    <div class="stream-card">MSc Biology</div>
-
-</div>
-
-
-<!-- BCOM -->
-<div class="course-card" onclick="toggleStreams('bcomStreams')">
-    <h3>B.Com</h3>
-    <p>3 Years</p>
-</div>
-
-<div id="bcomStreams" class="streams" style="display:none;">
-
-    <div class="stream-card">B.Com General</div>
-    <div class="stream-card">B.Com Accounting & Finance</div>
-    <div class="stream-card">B.Com Banking & Insurance</div>
-    <div class="stream-card">B.Com Financial Markets</div>
-    <div class="stream-card">B.Com Taxation</div>
-
-</div>
-
-
-</section>
-
-
-
-<footer>© 2026 Smart College</footer>
-
-
-
-<script src="js/script.js"></script>
-
-
+    <script src="js/script.js"></script>
 </body>
 </html>

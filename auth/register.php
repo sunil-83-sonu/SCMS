@@ -1,70 +1,148 @@
 <?php
-session_start();
-include("../db/config.php");
 
-if (isset($_POST['register'])) {
+require_once __DIR__ . "/../includes/app.php";
 
-    $name = mysqli_real_escape_string($conn, $_POST['name']);
-    $email = mysqli_real_escape_string($conn, $_POST['email']);
-    $password = mysqli_real_escape_string($conn, $_POST['password']);
-
-    // empty check
-    if ($name == "" || $email == "" || $password == "") {
-        echo "All fields required";
-        exit;
-    }
-
-    // email already exists?
-    $check = "SELECT * FROM students WHERE email='$email'";
-    $result = mysqli_query($conn, $check);
-
-    if (mysqli_num_rows($result) > 0) {
-        echo "Email already registered";
-        exit;
-    }
-
-    // password hash
-    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-
-    // insert student
-    $insert = "INSERT INTO students (name, email, password)
-               VALUES ('$name', '$email', '$hashedPassword')";
-
-    if (mysqli_query($conn, $insert)) {
-        echo "success";
-    } else {
-        echo "Register failed";
-    }
+if (current_admin()) {
+    redirect("../dashboard.php");
 }
+
+if (current_student()) {
+    redirect("../student_dashboard.php");
+}
+
+$flash = consume_flash();
+$oldRegister = $_SESSION["old_register"] ?? [
+    "name" => "",
+    "email" => "",
+    "course" => "",
+    "year" => "",
+];
+unset($_SESSION["old_register"]);
 ?>
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Student Register</title>
-<link rel="stylesheet" href="../css/login.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | <?php echo h(app_name()); ?></title>
+    <link rel="stylesheet" href="../css/style.css">
 </head>
-<body class="auth-body">
+<body class="auth-page">
+    <div class="auth-shell">
+        <div class="auth-layout">
+            <aside class="auth-spotlight">
+                <p class="eyebrow">Student onboarding</p>
+                <h2>Register a student profile with course and year details.</h2>
+                <p class="muted-text">
+                    Create a structured account that works immediately with the student dashboard and attendance system.
+                </p>
 
-<div class="auth-card">
-    <h2>Student Register</h2>
+                <div class="auth-highlights">
+                    <article class="auth-highlight">
+                        <strong>Course-ready</strong>
+                        <span>Store programme and batch information from the start.</span>
+                    </article>
+                    <article class="auth-highlight">
+                        <strong>Dashboard enabled</strong>
+                        <span>New students can access profile and attendance after login.</span>
+                    </article>
+                    <article class="auth-highlight">
+                        <strong>Professional records</strong>
+                        <span>Registration follows the same clean workflow as the admin portal.</span>
+                    </article>
+                </div>
 
-    <form action="register_process.php" method="POST">
-        <input type="text" name="name" placeholder="Full Name" required>
-        <input type="email" name="email" placeholder="Email" required>
-        <input type="password" name="password" placeholder="Password" required>
+                <a class="ghost-link" href="../index.php">Back to website</a>
+            </aside>
 
-        <button type="submit">Register</button>
-    </form>
+            <div class="auth-card auth-card-wide">
+                <a class="brand-mark" href="../index.php"><?php echo h(app_name()); ?></a>
+                <h1>Create a student account</h1>
+                <p class="muted-text">
+                    Register a new student profile with course and admission year details.
+                </p>
 
-    <a href="login.php">Back to Login</a>
-</div>
+                <?php if ($flash): ?>
+                    <div class="alert <?php echo h($flash["type"]); ?>">
+                        <?php echo h($flash["message"]); ?>
+                    </div>
+                <?php endif; ?>
 
+                <form action="Register_process.php" method="post" class="stack-form">
+                    <div class="field-grid two-columns">
+                        <label class="field">
+                            <span>Full name</span>
+                            <input
+                                type="text"
+                                name="name"
+                                value="<?php echo h($oldRegister["name"] ?? ""); ?>"
+                                placeholder="Student full name"
+                                required
+                            >
+                        </label>
 
+                        <label class="field">
+                            <span>Email address</span>
+                            <input
+                                type="email"
+                                name="email"
+                                value="<?php echo h($oldRegister["email"] ?? ""); ?>"
+                                placeholder="student@example.com"
+                                required
+                            >
+                        </label>
+                    </div>
 
+                    <div class="field-grid two-columns">
+                        <label class="field">
+                            <span>Course</span>
+                            <select name="course" required>
+                                <option value="">Select course</option>
+                                <?php
+                                $courses = ["BCA", "B.Sc", "B.Com", "B.Tech", "MCA", "M.Sc"];
+                                foreach ($courses as $courseOption):
+                                ?>
+                                    <option value="<?php echo h($courseOption); ?>" <?php echo ($oldRegister["course"] ?? "") === $courseOption ? "selected" : ""; ?>>
+                                        <?php echo h($courseOption); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
 
+                        <label class="field">
+                            <span>Admission year</span>
+                            <input
+                                type="number"
+                                name="year"
+                                min="2020"
+                                max="2035"
+                                value="<?php echo h($oldRegister["year"] ?? ""); ?>"
+                                placeholder="2026"
+                                required
+                            >
+                        </label>
+                    </div>
+
+                    <div class="field-grid two-columns">
+                        <label class="field">
+                            <span>Password</span>
+                            <input type="password" name="password" minlength="6" placeholder="Minimum 6 characters" required>
+                        </label>
+
+                        <label class="field">
+                            <span>Confirm password</span>
+                            <input type="password" name="confirm_password" minlength="6" placeholder="Re-enter password" required>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="primary-button">Create account</button>
+                </form>
+
+                <div class="inline-links single">
+                    <a href="login.php">Back to login</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
-
 </html>

@@ -1,112 +1,57 @@
+<?php
+
+require_once __DIR__ . "/includes/app.php";
+
+$portal = portal_link();
+$events = [
+    ["name" => "Football", "event" => "Inter-college league fixtures"],
+    ["name" => "Cricket", "event" => "Annual cricket tournament"],
+    ["name" => "Basketball", "event" => "Campus championship week"],
+    ["name" => "Badminton", "event" => "Department tournament"],
+    ["name" => "Volleyball", "event" => "Sports day invitational"],
+    ["name" => "Athletics", "event" => "Track and field meet"],
+];
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Sports Events</title>
-
-<style>
-body{
-    margin:0;
-    font-family:'Segoe UI', sans-serif;
-    background:linear-gradient(to right,#e0eafc,#cfdef3);
-}
-
-.sports-section{
-    padding:80px 8%;
-    text-align:center;
-}
-
-.sports-title{
-    font-size:40px;
-    color:#1e3c72;
-    margin-bottom:50px;
-}
-
-.sports-container{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-    gap:30px;
-}
-
-.sport-card{
-    background:white;
-    padding:40px 20px;
-    border-radius:20px;
-    box-shadow:0 15px 40px rgba(0,0,0,0.15);
-    transition:0.4s;
-}
-
-.sport-card:hover{
-    transform:translateY(-10px);
-    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
-    color:white;
-}
-
-.sport-icon{
-    font-size:50px;
-    margin-bottom:15px;
-}
-
-.sport-name{
-    font-size:22px;
-    font-weight:600;
-}
-
-.sport-event{
-    font-size:15px;
-    margin-top:10px;
-}
-
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports | <?php echo h(app_name()); ?></title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="brand-mark" href="index.php"><?php echo h(app_name()); ?></a>
+            <nav class="site-nav">
+                <a href="index.php">Home</a>
+                <a href="about.php">About</a>
+                <a href="courses.php">Courses</a>
+                <a href="contact.php">Contact</a>
+                <a class="nav-cta" href="<?php echo h($portal["href"]); ?>"><?php echo h($portal["label"]); ?></a>
+            </nav>
+        </div>
+    </header>
 
-<section class="sports-section">
+    <main class="page-shell">
+        <section class="page-hero">
+          
+            <p class="eyebrow">Sports and events</p>
+            <h1>Stay connected with campus sporting activities.</h1>
+            <p>Upcoming competitions and regular sports events available to students.</p>
+        </section>
 
-<h2 class="sports-title">🏆 Sports Events</h2>
+        <section class="resource-grid">
+            <?php foreach ($events as $event): ?>
+                <article class="resource-card">
+                    <h3><?php echo h($event["name"]); ?></h3>
+                    <p><?php echo h($event["event"]); ?></p>
+                </article>
+            <?php endforeach; ?>
+        </section>
+    </main>
 
-<div class="sports-container">
-
-<div class="sport-card">
-<div class="sport-icon">⚽</div>
-<div class="sport-name">Football</div>
-<div class="sport-event">Inter-College League</div>
-</div>
-
-<div class="sport-card">
-<div class="sport-icon">🏏</div>
-<div class="sport-name">Cricket</div>
-<div class="sport-event">Annual Cricket Tournament</div>
-</div>
-
-<div class="sport-card">
-<div class="sport-icon">🏀</div>
-<div class="sport-name">Basketball</div>
-<div class="sport-event">Basketball Championship</div>
-</div>
-
-<div class="sport-card">
-<div class="sport-icon">🏸</div>
-<div class="sport-name">Badminton</div>
-<div class="sport-event">Badminton Competition</div>
-</div>
-
-<div class="sport-card">
-<div class="sport-icon">🏐</div>
-<div class="sport-name">Volleyball</div>
-<div class="sport-event">Sports Day Special Match</div>
-</div>
-
-<div class="sport-card">
-<div class="sport-icon">🏃</div>
-<div class="sport-name">Athletics</div>
-<div class="sport-event">Annual Sports Day</div>
-</div>
-
-</div>
-
-</section>
-
+    <?php include __DIR__ . "/includes/site_footer.php"; ?>
 </body>
 </html>

@@ -1,79 +1,55 @@
+<?php
+
+require_once __DIR__ . "/includes/app.php";
+
+$portal = portal_link();
+$timings = [
+    ["day" => "Monday to Friday", "time" => "9:00 AM to 6:00 PM"],
+    ["day" => "Saturday", "time" => "9:00 AM to 2:00 PM"],
+    ["day" => "Sunday", "time" => "Closed"],
+];
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Computer Lab</title>
-
-<style>
-body{
-    margin:0;
-    font-family:'Segoe UI', sans-serif;
-    background: linear-gradient(to right,#e0eafc,#cfdef3);
-}
-
-.lab-section{
-    padding:80px 10%;
-    text-align:center;
-}
-
-.lab-title{
-    font-size:40px;
-    margin-bottom:50px;
-    color:#1e3c72;
-}
-
-.lab-card{
-    background:white;
-    max-width:600px;
-    margin:auto;
-    padding:40px;
-    border-radius:20px;
-    box-shadow:0 20px 50px rgba(0,0,0,0.15);
-    transition:0.4s;
-}
-
-.lab-card:hover{
-    transform:translateY(-10px);
-    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
-    color:white;
-}
-
-.lab-icon{
-    font-size:60px;
-    margin-bottom:20px;
-}
-
-.timing{
-    font-size:18px;
-    line-height:1.8;
-}
-
-.day{
-    font-weight:600;
-}
-
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Lab | <?php echo h(app_name()); ?></title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="brand-mark" href="index.php"><?php echo h(app_name()); ?></a>
+            <nav class="site-nav">
+                <a href="index.php">Home</a>
+                <a href="about.php">About</a>
+                <a href="courses.php">Courses</a>
+                <a href="contact.php">Contact</a>
+                <a class="nav-cta" href="<?php echo h($portal["href"]); ?>"><?php echo h($portal["label"]); ?></a>
+            </nav>
+        </div>
+    </header>
 
-<section class="lab-section">
+    <main class="page-shell">
+        <section class="page-hero">
+            <p class="eyebrow">Computer lab</p>
+            <h1>Digital learning and lab access schedule.</h1>
+            <p>Plan your visits using the current weekly timing structure.</p>
+        </section>
 
-<h2 class="lab-title">💻 Computer Lab Timings</h2>
+        <section class="panel">
+            <div class="metric-list">
+                <?php foreach ($timings as $timing): ?>
+                    <div class="metric-row">
+                        <span><?php echo h($timing["day"]); ?></span>
+                        <strong><?php echo h($timing["time"]); ?></strong>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    </main>
 
-<div class="lab-card">
-
-<div class="lab-icon">🖥️</div>
-
-<div class="timing">
-<div><span class="day">Monday – Friday:</span> 9:00 AM – 6:00 PM</div>
-<div><span class="day">Saturday:</span> 9:00 AM – 2:00 PM</div>
-<div><span class="day">Sunday:</span> Closed</div>
-</div>
-
-</div>
-
-</section>
-
+    <?php include __DIR__ . "/includes/site_footer.php"; ?>
 </body>
 </html>

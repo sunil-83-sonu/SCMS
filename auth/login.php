@@ -1,88 +1,105 @@
 <?php
-session_start();
-require_once "../db/config.php";
 
-$error = "";
+require_once __DIR__ . "/../includes/app.php";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $email = $_POST['email'] ?? '';
-    $password = $_POST['password'] ?? '';
-    $role = $_POST['role'] ?? '';
-
-    if ($role === "admin") {
-        $stmt = $conn->prepare("SELECT * FROM admins WHERE email = ? AND password = ?");
-        $stmt->bind_param("ss", $email, $password);
-        $stmt->execute();
-        $result = $stmt->get_result();
-
-        if ($result->num_rows === 1) {
-            $_SESSION['admin'] = $email;
-            header("Location: ../dashboard.php");
-            exit;
-        } else {
-            $error = "Admin email or password wrong";
-        }
-    }
-
-    if ($role === "student") {
-        $stmt = $conn->prepare("SELECT * FROM students WHERE email = ? AND password = ?");
-        $stmt->bind_param("ss", $email, $password);
-        $stmt->execute();
-        $result = $stmt->get_result();
-
-        if ($result->num_rows === 1) {
-            $_SESSION['student'] = $email;
-            header("Location: ../student_dashboard.php");
-            exit;
-        } else {
-            $error = "Student email or password wrong";
-        }
-    }
+if (current_admin()) {
+    redirect("../dashboard.php");
 }
-?>
 
+if (current_student()) {
+    redirect("../student_dashboard.php");
+}
+
+$flash = consume_flash();
+$oldLogin = $_SESSION["old_login"] ?? [
+    "email" => "",
+    "role" => "student",
+];
+unset($_SESSION["old_login"]);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Login | SCMS</title>
-  <link rel="stylesheet" href="../css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | <?php echo h(app_name()); ?></title>
+    <link rel="stylesheet" href="../css/style.css">
 </head>
-<body class="auth-body">
+<body class="auth-page">
+    <div class="auth-shell">
+        <div class="auth-layout">
+            <aside class="auth-spotlight">
+                <p class="eyebrow">Secure access</p>
+                <h2>Modern campus access for students and administrators.</h2>
+                <p class="muted-text">
+                    Sign in to manage attendance, monitor records, and access student services from one connected portal.
+                </p>
 
-  <div class="auth-card">
-    <h2>Welcome Back 👋</h2>
-    <p class="sub-text">Login to Smart College</p>
+                <div class="auth-highlights">
+                   
+                   
+                    <article class="auth-highlight">
+                        <strong>Secure recovery</strong>
+                        <span>Password reset is available directly from the portal.</span>
+                    </article>
+                </div>
 
- 
+                <a class="ghost-link" href="../index.php">Back to website</a>
+            </aside>
 
-    <?php if (!empty($error)) { ?>
-      <p class="error"><?php echo $error; ?></p>
-    <?php } ?>
+            <div class="auth-card auth-card-wide">
+                <a class="brand-mark" href="../index.php"><?php echo h(app_name()); ?></a>
+                <h1>Sign in to your portal</h1>
+                <p class="muted-text">
+                    Access the student and admin dashboards from one clean login screen.
+                </p>
 
-    <form method="post" action="login_process.php">
+                <?php if ($flash): ?>
+                    <div class="alert <?php echo h($flash["type"]); ?>">
+                        <?php echo h($flash["message"]); ?>
+                    </div>
+                <?php endif; ?>
 
-      <select name="role" required>
-        <option value="">Select Role</option>
-        <option value="student">Student</option>
-        <option value="admin">Admin</option>
-      </select>
+                <form action="login_process.php" method="post" class="stack-form">
+                    <div class="field-grid two-columns">
+                        <label class="field">
+                            <span>Portal</span>
+                            <select name="role" required>
+                                <option value="student" <?php echo ($oldLogin["role"] ?? "") === "student" ? "selected" : ""; ?>>
+                                    Student
+                                </option>
+                                <option value="admin" <?php echo ($oldLogin["role"] ?? "") === "admin" ? "selected" : ""; ?>>
+                                    Admin
+                                </option>
+                            </select>
+                        </label>
 
-      <input type="email" name="email" placeholder="Email address" required>
-      <input type="password" name="password" placeholder="Password" required>
+                        <label class="field">
+                            <span>Email address</span>
+                            <input
+                                type="email"
+                                name="email"
+                                value="<?php echo h($oldLogin["email"] ?? ""); ?>"
+                                placeholder="name@example.com"
+                                required
+                            >
+                        </label>
+                    </div>
 
-      <button type="submit">Login</button>
+                    <label class="field">
+                        <span>Password</span>
+                        <input type="password" name="password" placeholder="Enter your password" required>
+                    </label>
 
-    </form>
+                    <button type="submit" class="primary-button">Login</button>
+                </form>
 
-    <div class="auth-links">
-      <a href="register.php">Create account</a>
-      <a href="forgot_password.php">Forgot password?</a>
+                <div class="inline-links">
+                    <a href="register.php">Create student account</a>
+                    <a href="forgot_password.php">Forgot password?</a>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-
-
-
-
 </body>
 </html>
